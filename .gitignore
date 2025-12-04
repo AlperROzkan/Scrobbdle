@@ -1,2 +1,7 @@
+# The classics
 /.idea/
 /node_modules/
+.env
+
+# Tanstack artefacts
+/src/routeTree.gen.ts
