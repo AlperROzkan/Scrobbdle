@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react'
 import {createRootRoute, HeadContent, Outlet, Scripts,} from '@tanstack/react-router'
+import {NotFound} from "@/components/NotFound.tsx";
 
 export const Route = createRootRoute({
     head: () => ({
@@ -17,6 +18,7 @@ export const Route = createRootRoute({
         ],
     }),
     component: RootComponent,
+    notFoundComponent: () => <NotFound />,
 })
 
 function RootComponent() {
