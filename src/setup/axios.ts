@@ -11,7 +11,6 @@ instance.interceptors.request.use((config) => {
     if (!apiKey) throw new Error('Missing LAST_FM_API in environment')
     config.params = {
         format: 'json',
-        api_key: apiKey,
         ...(config.params || {}),
     }
     return config
