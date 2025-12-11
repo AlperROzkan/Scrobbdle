@@ -12,6 +12,8 @@ const MUILinkComponent = React.forwardRef<HTMLAnchorElement, MUILinkProps>(
     (props, ref) => <Link ref={ref} {...props} />,
 )
 
+MUILinkComponent.displayName = 'MUILinkComponent';
+
 const CreatedLinkComponent = createLink(MUILinkComponent)
 
 /**

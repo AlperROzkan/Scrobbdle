@@ -22,8 +22,9 @@ export const Tagdle = () => {
         try {
             const result = await fetchMostListenedArtists({ data: { user } })
             setData(result)
-        } catch (e: any) {
-            setError(e?.message ?? 'Failed to fetch')
+        } catch (e: unknown) {
+            const message = e instanceof Error ? e.message : String(e ?? 'Failed to fetch')
+            setError(message || 'Failed to fetch')
         } finally {
             setLoading(false)
         }
