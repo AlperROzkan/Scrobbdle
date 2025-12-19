@@ -11,8 +11,11 @@ export default defineConfig([
     pluginReact.configs.flat.recommended,
     ...pluginQuery.configs['flat/recommended'],
     {
+        extends: ['plugin:react-hooks/recommended'],
         rules: {
             "react/react-in-jsx-scope": "off",
+            "react/no-children-prop": "off",
+            'react-refresh/only-export-components': 'warn',
         }
     }
 ]);
