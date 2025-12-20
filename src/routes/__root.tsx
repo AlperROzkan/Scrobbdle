@@ -75,8 +75,6 @@ function RootDocument({children}: Readonly<{ children: ReactNode }>) {
                 },
                 formDevtoolsPlugin(),
             ]}/>
-            <TanStackRouterDevtools position="bottom-right"/>
-            <ReactQueryDevtools buttonPosition="bottom-left"/>
         </Providers>
         </body>
         </html>
