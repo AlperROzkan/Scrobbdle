@@ -5,8 +5,10 @@ import * as z from "zod";
  * Use mbid instead of artist if available.
  */
 export const ArtistGetTopTagsRequestSchema = z.object({
-    artist: z.string(),
-    mbid: z.string().optional().nullable(),
+  artist: z.string(),
+  mbid: z.string().optional().nullable(),
 });
 
-export type ArtistGetTopTagsRequest = z.infer<typeof ArtistGetTopTagsRequestSchema>;
+export type ArtistGetTopTagsRequest = z.infer<
+  typeof ArtistGetTopTagsRequestSchema
+>;
