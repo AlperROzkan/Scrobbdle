@@ -6,6 +6,10 @@ import { useForm } from '@tanstack/react-form'
 import { userGetTopArtistsQueryOptions } from '@/api/userGetTopArtists'
 import type { UserGetTopArtistsRequest } from '@/types/api/requests/UserGetTopArtistsRequest'
 
+/**
+ * Component for the /tagdle route.
+ * @constructor
+ */
 const Tagdle = () => {
     const [request, setRequest] = React.useState<UserGetTopArtistsRequest | null>(null)
 
