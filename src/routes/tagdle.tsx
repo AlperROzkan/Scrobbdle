@@ -1,10 +1,12 @@
 import React from "react";
 import { Button, Stack, TextField, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import { userGetTopArtistsQueryOptions } from "@/api/userGetTopArtists";
 import type { UserGetTopArtistsRequest } from "@/types/api/requests/UserGetTopArtistsRequest";
+import { artistGetTopTagsQueryOptions } from "@/api/artistGetTopTags.ts";
+import { ArtistGetTopTagsRequest } from "@/types/api/requests/ArtistGetTopTagsRequest.ts";
 
 /**
  * Component for the /tagdle route.
@@ -15,11 +17,27 @@ const Tagdle = () => {
     null,
   );
 
+  // The top artists for the given user.
   const userTopArtistsQuery = useQuery({
     ...userGetTopArtistsQueryOptions(request ?? { user: "" }),
     enabled: !!request?.user, // only fetch after submit with a non-empty user
   });
 
+  // The top genres for each of the top artists for the given user.
+  const artistsGetTopTags = useQueries({
+    queries: userTopArtistsQuery.data
+      ? userTopArtistsQuery.data.topartists.artist.map((a) => {
+          const artistQuery: ArtistGetTopTagsRequest = {
+            artist: a.name,
+            mbid: a.mbid,
+          };
+          // Fetch the genre tags for each artist.
+          return artistGetTopTagsQueryOptions(artistQuery);
+        })
+      : [],
+  });
+
+  // The form to get a user's top artists.
   const form = useForm({
     defaultValues: { user: "" },
     onSubmit: async ({ value }) => {
@@ -30,12 +48,11 @@ const Tagdle = () => {
   return (
     <Stack spacing={2} sx={{ maxWidth: 480, mt: 4 }}>
       <Typography variant="h4">Tagdle</Typography>
-
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           e.stopPropagation();
-          form.handleSubmit();
+          await form.handleSubmit();
         }}
       >
         <form.Field
@@ -61,14 +78,13 @@ const Tagdle = () => {
           )}
         />
       </form>
-
       {userTopArtistsQuery.isError && (
         <Typography color="error" variant="body2">
           {(userTopArtistsQuery.error as Error)?.message ?? "Failed to fetch"}
         </Typography>
       )}
 
-      {userTopArtistsQuery.data && (
+      {/*userTopArtistsQuery.data && (
         <Stack spacing={1}>
           <Typography variant="h6">Top Artists</Typography>
           {userTopArtistsQuery.data.topartists?.artist
@@ -79,6 +95,14 @@ const Tagdle = () => {
               </Typography>
             ))}
         </Stack>
+      )*/}
+
+      {artistsGetTopTags.map((q) =>
+        q.data?.toptags?.tag?.map((t) => (
+          <Typography key={t.name} variant="body2">
+            {t.name} — {t.count} plays
+          </Typography>
+        )),
       )}
     </Stack>
   );
