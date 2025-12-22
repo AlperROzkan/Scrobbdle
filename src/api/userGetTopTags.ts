@@ -48,5 +48,5 @@ export const tagScoresQueryOptions = (user: string) =>
       return tagScores;
     },
     enabled: !!user,
-    staleTime: 24 * 60 * 60 * 1000, // Cache for 24 hours by default
+    staleTime: 24 * 60 * 60 * 1000,
   });

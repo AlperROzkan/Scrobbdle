@@ -34,5 +34,5 @@ export const userGetTopArtistsQueryOptions = (
   queryOptions({
     queryKey: ["userGetTopArtists", userGetTopArtistsRequest],
     queryFn: () => userGetTopArtists({ data: userGetTopArtistsRequest }),
-    staleTime: 2 * 60 * 10000,
+    staleTime: 24 * 60 * 60 * 1000,
   });
