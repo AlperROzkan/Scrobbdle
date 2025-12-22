@@ -1,12 +1,21 @@
 import React from "react";
-import { Button, Stack, TextField, Typography } from "@mui/material";
+import {
+  Button,
+  Divider,
+  List,
+  ListItem,
+  ListItemText,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
-import { userGetTopArtistsQueryOptions } from "@/api/userGetTopArtists";
+import { tagScoresQueryOptions } from "@/api/userGetTopTags.ts";
 import type { UserGetTopArtistsRequest } from "@/types/api/requests/UserGetTopArtistsRequest";
-import { artistGetTopTagsQueryOptions } from "@/api/artistGetTopTags.ts";
-import { ArtistGetTopTagsRequest } from "@/types/api/requests/ArtistGetTopTagsRequest.ts";
+import { TagScores } from "@/types/TagScores.ts";
 
 /**
  * Component for the /tagdle route.
@@ -17,25 +26,16 @@ const Tagdle = () => {
     null,
   );
 
-  // The top artists for the given user.
-  const userTopArtistsQuery = useQuery({
-    ...userGetTopArtistsQueryOptions(request ?? { user: "" }),
-    enabled: !!request?.user, // only fetch after submit with a non-empty user
-  });
+  // The tag scores for the given user.
+  const tagScoresQuery = useQuery(tagScoresQueryOptions(request?.user ?? ""));
 
-  // The top genres for each of the top artists for the given user.
-  const artistsGetTopTags = useQueries({
-    queries: userTopArtistsQuery.data
-      ? userTopArtistsQuery.data.topartists.artist.map((a) => {
-          const artistQuery: ArtistGetTopTagsRequest = {
-            artist: a.name,
-            mbid: a.mbid,
-          };
-          // Fetch the genre tags for each artist.
-          return artistGetTopTagsQueryOptions(artistQuery);
-        })
-      : [],
-  });
+  const tagScores = tagScoresQuery.data ?? (new Map() as TagScores);
+
+  const sortedScores = Array.from(tagScores.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 50);
+
+  const isLoading = tagScoresQuery.isLoading && !!request?.user;
 
   // The form to get a user's top artists.
   const form = useForm({
@@ -78,31 +78,41 @@ const Tagdle = () => {
           )}
         />
       </form>
-      {userTopArtistsQuery.isError && (
+      {tagScoresQuery.isError && (
         <Typography color="error" variant="body2">
-          {(userTopArtistsQuery.error as Error)?.message ?? "Failed to fetch"}
+          {(tagScoresQuery.error as Error)?.message ?? "Failed to fetch"}
         </Typography>
       )}
 
-      {/*userTopArtistsQuery.data && (
-        <Stack spacing={1}>
-          <Typography variant="h6">Top Artists</Typography>
-          {userTopArtistsQuery.data.topartists?.artist
-            ?.slice(0, 10)
-            .map((a) => (
-              <Typography key={a.mbid || a.name} variant="body2">
-                {a.name} — {a.playcount} plays
-              </Typography>
-            ))}
-        </Stack>
-      )*/}
+      {isLoading && <Typography variant="body2">Loading scores...</Typography>}
 
-      {artistsGetTopTags.map((q) =>
-        q.data?.toptags?.tag?.map((t) => (
-          <Typography key={t.name} variant="body2">
-            {t.name} — {t.count} plays
+      {tagScores.size > 0 && (
+        <Paper elevation={2} sx={{ p: 2, mt: 2 }}>
+          <Typography variant="h6" gutterBottom>
+            Top Tags
           </Typography>
-        )),
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Scores are calculated by distributing playcounts from your top 30
+            artists among their most popular tags, weighted by each tag's
+            relevance.
+          </Typography>
+          <List dense>
+            {sortedScores.map(([name, score]) => (
+              <React.Fragment key={name}>
+                <ListItem
+                  secondaryAction={
+                    <Typography variant="body2" color="text.secondary">
+                      {Math.round(score).toLocaleString()}
+                    </Typography>
+                  }
+                >
+                  <ListItemText primary={name} />
+                </ListItem>
+                <Divider component="li" />
+              </React.Fragment>
+            ))}
+          </List>
+        </Paper>
       )}
     </Stack>
   );
