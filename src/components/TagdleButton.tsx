@@ -3,7 +3,7 @@ import { Button, Stack, Typography } from "@mui/material";
 interface TagdleButtonProps {
   tag: [string, number];
   showScore?: boolean;
-  onClick?: () => void;
+  onClick?: (tag: [string, number]) => void;
 }
 
 /**
@@ -18,7 +18,7 @@ export const TagdleButton = ({
   return (
     <Button
       variant="outlined"
-      onClick={onClick}
+      onClick={() => onClick?.(tag)}
       sx={{ textTransform: "none", py: 1 }}
     >
       <Stack alignItems="center">

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Stack, TextField, Typography } from "@mui/material";
+import { Button, Paper, Stack, TextField, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
@@ -24,6 +24,10 @@ const Tagdle = () => {
   const [revealedTag, setRevealedTag] = useState<[string, number]>(["", 0]);
   const [hiddenTag, setHiddenTag] = useState<[string, number]>(["", 0]);
 
+  // The streak of the game
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
+
   // The form to get a user's top tags.
   const form = useForm({
     defaultValues: { user: "" },
@@ -35,6 +39,27 @@ const Tagdle = () => {
       }
     },
   });
+
+  /**
+   * Click handler for the tag buttons.
+   * @param selectedTag The tag that was clicked UPON.
+   */
+  const clickTag = (selectedTag: [string, number]) => {
+    let highestScoreTag: [string, number];
+    if (hiddenTag[1] > revealedTag[1]) {
+      highestScoreTag = hiddenTag;
+    } else {
+      highestScoreTag = revealedTag;
+    }
+    if (selectedTag[0] === highestScoreTag[0]) {
+      setStreak(streak + 1);
+      setBestStreak(Math.max(streak, bestStreak));
+    } else {
+      setStreak(0);
+    }
+    setRevealedTag(hiddenTag);
+    setHiddenTag(tagScores[Math.floor(Math.random() * tagScores.length)]);
+  };
 
   return (
     <Stack spacing={2} alignItems="center">
@@ -86,18 +111,14 @@ const Tagdle = () => {
 
       {isLoading && <Typography variant="body2">Loading scores...</Typography>}
 
+      <Stack spacing={2} alignItems="center" direction="row">
+        <Paper>Streak: {streak}</Paper>
+        <Paper>Best streak: {bestStreak}</Paper>
+      </Stack>
       {tagScores.length > 0 && (
         <Stack spacing={2} alignItems="center" direction="row">
-          <TagdleButton
-            tag={revealedTag}
-            showScore={true}
-            onClick={() => console.log("Tag clicked!")}
-          />
-          <TagdleButton
-            tag={hiddenTag}
-            showScore={false}
-            onClick={() => console.log("Tag clicked!")}
-          />
+          <TagdleButton tag={revealedTag} showScore={true} onClick={clickTag} />
+          <TagdleButton tag={hiddenTag} showScore={true} onClick={clickTag} />
         </Stack>
       )}
     </Stack>
