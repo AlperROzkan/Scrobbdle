@@ -1,24 +1,40 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Paper, Stack, TextField, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
-import { tagScoresQueryOptions } from "@/api/userGetTopTags.ts";
+import { userGetTopTagsQueryOptions } from "@/api/userGetTopTags.ts";
 import type { UserGetTopArtistsRequest } from "@/types/api/requests/UserGetTopArtistsRequest";
 import { TagdleButton } from "@/components/TagdleButton.tsx";
+import { userGetTopArtistsQueryOptions } from "@/api/userGetTopArtists.ts";
 
 /**
  * Component for the /tagdle route.
  * @constructor
  */
 const Tagdle = () => {
-  const [userLogin, setUserLogin] =
-    React.useState<UserGetTopArtistsRequest | null>(null);
+  const [userLogin, setUserLogin] = useState<UserGetTopArtistsRequest | null>(
+    null,
+  );
 
-  // The tag scores for the given user.
-  const tagScoresQuery = useQuery(tagScoresQueryOptions(userLogin?.user ?? ""));
-  const tagScores = tagScoresQuery.data ? Array.from(tagScoresQuery.data) : [];
-  const isLoading = tagScoresQuery.isLoading && !!userLogin?.user;
+  // The top artists for the given user.
+  const userGetTopArtistsQuery = useQuery(
+    userGetTopArtistsQueryOptions({ user: userLogin?.user ?? "" }),
+  );
+
+  // The top tags for the given user.
+  const userGetTopTagsQuery = useQuery(
+    userGetTopTagsQueryOptions(
+      userLogin?.user ?? "",
+      userGetTopArtistsQuery.data,
+    ),
+  );
+  const tagScores = userGetTopTagsQuery.data
+    ? Array.from(userGetTopTagsQuery.data)
+    : [];
+  const isLoading =
+    (userGetTopArtistsQuery.isLoading || userGetTopTagsQuery.isLoading) &&
+    !!userLogin?.user;
 
   // Chosen tags
   const [revealedTag, setRevealedTag] = useState<[string, number]>(["", 0]);
@@ -28,15 +44,21 @@ const Tagdle = () => {
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
 
+  // Initialize tags when data is loaded
+  useEffect(() => {
+    if (userGetTopTagsQuery.status === "success" && tagScores.length > 0) {
+      if (revealedTag[0] === "" && hiddenTag[0] === "") {
+        setRevealedTag(tagScores[Math.floor(Math.random() * tagScores.length)]);
+        setHiddenTag(tagScores[Math.floor(Math.random() * tagScores.length)]);
+      }
+    }
+  }, [userGetTopTagsQuery.status, tagScores, revealedTag, hiddenTag]);
+
   // The form to get a user's top tags.
   const form = useForm({
     defaultValues: { user: "" },
     onSubmit: async ({ value }) => {
       setUserLogin(value); // triggers the query
-      if (tagScoresQuery.status === "success") {
-        setRevealedTag(tagScores[Math.floor(Math.random() * tagScores.length)]);
-        setHiddenTag(tagScores[Math.floor(Math.random() * tagScores.length)]);
-      }
     },
   });
 
@@ -103,9 +125,9 @@ const Tagdle = () => {
         </Stack>
       </form>
 
-      {tagScoresQuery.isError && (
+      {userGetTopTagsQuery.isError && (
         <Typography color="error" variant="body2">
-          {(tagScoresQuery.error as Error)?.message ?? "Failed to fetch"}
+          {(userGetTopTagsQuery.error as Error)?.message ?? "Failed to fetch"}
         </Typography>
       )}
 

@@ -18,6 +18,19 @@ export const UserGetTopArtistsResponseSchema = z.object({
   }),
 });
 
+/**
+ * The type of the UserGetTopArtistsResponseSchema.
+ */
 export type UserGetTopArtistsResponse = z.infer<
   typeof UserGetTopArtistsResponseSchema
 >;
+
+/**
+ * An empty response for when the user has no top artists.
+ */
+export const emptyUserGetTopArtistsResponse: UserGetTopArtistsResponse = {
+  topartists: {
+    artist: [],
+    "@attr": { user: "", totalPages: "", page: "", perPage: "", total: "" },
+  },
+};
