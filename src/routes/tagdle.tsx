@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Button, Paper, Stack, TextField, Typography } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import { userGetTopTagsQueryOptions } from "@/api/userGetTopTags.ts";
 import type { UserGetTopArtistsRequest } from "@/types/api/requests/UserGetTopArtistsRequest";
 import { TagdleButton } from "@/components/TagdleButton.tsx";
 import { userGetTopArtistsQueryOptions } from "@/api/userGetTopArtists.ts";
+import { artistGetTopTagsQueryOptions } from "@/api/artistGetTopTags.ts";
 
 /**
  * Component for the /tagdle route.
@@ -22,18 +23,37 @@ const Tagdle = () => {
     userGetTopArtistsQueryOptions({ user: userLogin?.user ?? "" }),
   );
 
+  // The tags for the artists fetched with a useQueries() dependent to userGetTopArtistsQuery.
+  const artistGetTopTagsQuery = useQueries({
+    queries:
+      userGetTopArtistsQuery.data?.topartists?.artist.map((artist) =>
+        artistGetTopTagsQueryOptions({
+          artist: artist.name,
+          mbid: artist.mbid,
+        }),
+      ) ?? [], // Ensure it defaults to an empty array
+  });
+
+  const allArtistsLoaded = artistGetTopTagsQuery.every((q) => q.isSuccess);
+
   // The top tags for the given user.
-  const userGetTopTagsQuery = useQuery(
-    userGetTopTagsQueryOptions(
+  const userGetTopTagsQuery = useQuery({
+    ...userGetTopTagsQueryOptions(
       userLogin?.user ?? "",
       userGetTopArtistsQuery.data,
+      artistGetTopTagsQuery.map((q) => q.data),
     ),
-  );
+    enabled:
+      !!userLogin?.user && !!userGetTopArtistsQuery.data && allArtistsLoaded,
+  });
+
   const tagScores = userGetTopTagsQuery.data
     ? Array.from(userGetTopTagsQuery.data)
     : [];
   const isLoading =
-    (userGetTopArtistsQuery.isLoading || userGetTopTagsQuery.isLoading) &&
+    (userGetTopArtistsQuery.isLoading ||
+      userGetTopTagsQuery.isLoading ||
+      artistGetTopTagsQuery.some((q) => q.isLoading)) &&
     !!userLogin?.user;
 
   // Chosen tags

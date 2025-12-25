@@ -14,6 +14,16 @@ export const ArtistGetTopTagsResponseSchema = z.object({
   }),
 });
 
+/**
+ * The type of the ArtistGetTopTagsResponseSchema.
+ */
 export type ArtistGetTopTagsResponse = z.infer<
   typeof ArtistGetTopTagsResponseSchema
 >;
+
+/**
+ * An empty response for when the artist has no top tags.
+ */
+export const emptyArtistGetTopTagsResponse: ArtistGetTopTagsResponse = {
+  toptags: { tag: [], "@attr": { artist: "" } },
+};
