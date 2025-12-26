@@ -60,6 +60,8 @@ const Tagdle = () => {
   const [revealedTag, setRevealedTag] = useState<[string, number]>(["", 0]);
   const [hiddenTag, setHiddenTag] = useState<[string, number]>(["", 0]);
 
+  const [showHiddenScore, setShowHiddenScore] = useState(false);
+
   // The streak of the game
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
@@ -87,6 +89,8 @@ const Tagdle = () => {
    * @param selectedTag The tag that was clicked UPON.
    */
   const clickTag = (selectedTag: [string, number]) => {
+    if (showHiddenScore) return;
+
     let highestScoreTag: [string, number];
     if (hiddenTag[1] > revealedTag[1]) {
       highestScoreTag = hiddenTag;
@@ -95,12 +99,18 @@ const Tagdle = () => {
     }
     if (selectedTag[0] === highestScoreTag[0]) {
       setStreak(streak + 1);
-      setBestStreak(Math.max(streak, bestStreak));
+      setBestStreak(Math.max(streak + 1, bestStreak));
     } else {
       setStreak(0);
     }
-    setRevealedTag(hiddenTag);
-    setHiddenTag(tagScores[Math.floor(Math.random() * tagScores.length)]);
+
+    setShowHiddenScore(true);
+
+    setTimeout(() => {
+      setRevealedTag(hiddenTag);
+      setHiddenTag(tagScores[Math.floor(Math.random() * tagScores.length)]);
+      setShowHiddenScore(false);
+    }, 2000);
   };
 
   return (
@@ -110,6 +120,10 @@ const Tagdle = () => {
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Scores are calculated by distributing playcounts from your top 30
         artists among their most popular tags, weighted by each tag's relevance.
+      </Typography>
+
+      <Typography variant="overline" sx={{ mb: 2 }}>
+        WARNING : EXTREMELY APPROXIMATIVE
       </Typography>
 
       <form
@@ -160,7 +174,11 @@ const Tagdle = () => {
       {tagScores.length > 0 && (
         <Stack spacing={2} alignItems="center" direction="row">
           <TagdleButton tag={revealedTag} showScore={true} onClick={clickTag} />
-          <TagdleButton tag={hiddenTag} showScore={true} onClick={clickTag} />
+          <TagdleButton
+            tag={hiddenTag}
+            showScore={showHiddenScore}
+            onClick={clickTag}
+          />
         </Stack>
       )}
     </Stack>

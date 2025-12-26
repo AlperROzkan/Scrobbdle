@@ -22,7 +22,9 @@ export const TagdleButton = ({
       sx={{ textTransform: "none", py: 1 }}
     >
       <Stack alignItems="center">
-        <Typography variant="body1">{tag[0]}</Typography>
+        <Typography variant="body1" sx={{ textTransform: "capitalize" }}>
+          {tag[0]}
+        </Typography>
         {showScore ? (
           <Typography variant="caption" color="text.secondary">
             {Math.round(tag[1]).toLocaleString()}
